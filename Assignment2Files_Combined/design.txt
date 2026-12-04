@@ -1,0 +1,12 @@
+-Split up work in packInv.c: 
+	Nathanial -> Header helper function, Event byte helper function
+	Shay -> Records helper function
+
+==================================
+-packInv.c design decisions
+
+	-> Broke up the Header, Records and Event byte into different helper functions
+	-> Used the isLeapYear, daysInMonth and getUnixTime from the file given by lab instructor (changed them to statics)
+	-> After finishing the main helper functions we did some other ones that we needed for packInventory function
+	...
+
