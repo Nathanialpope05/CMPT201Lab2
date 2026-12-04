@@ -306,7 +306,7 @@ Return: 1 on success, 0 if out of memory
 	return 1;
 }
 
-static void printReport(FILE *out, SkuTotal totals[], int skuCount, int totalEvents,
+void printReport(FILE *out, SkuTotal totals[], int skuCount, int totalEvents,
                         int alerts, int flagged, int topLimit){
 /*
 Purpose: prints the report. totals is sorted alphabetically for net stock and
