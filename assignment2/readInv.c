@@ -62,7 +62,7 @@ static int calculateTotals(Record records[], int recordCount, int* totalEvents, 
 
         if ((records[i].event & 0x08) != 0) //if bit 3 is turned on, for multiple events 
         {
-            if (records[i].note == NULL || records[i].note[0] == '\0')
+            if (records[i].note == NULL)
             {
                 return 0;
             }
@@ -90,3 +90,99 @@ static int calculateTotals(Record records[], int recordCount, int* totalEvents, 
 
     return 1;
 }
+
+struct ItemTotal
+{
+    char *sku;
+    int quantity;
+};
+
+
+
+static int calculateNetStock(Record records[], int recordCount, struct ItemTotal items[], int* itemCount)
+{
+
+    int i;
+    int j;
+    int runCount;
+    int amount;
+    unsigned char eventType;
+
+    *itemCount = 0; //itemCount-count of different types of SKU
+
+    for (i = 0; i < recordCount; i++)
+    {
+        eventType = records[i].event & 0x03;
+        if (eventType == ALERT) //do not affect 
+        {
+            continue;
+        }
+
+        runCount = 1;
+
+        if ((records[i].event & 0x08) != 0) // 1000bin - run-length marker(multiple)
+        {
+            if (records[i].note == NULL)//there's a note at all
+            {
+                return 0;
+            }
+
+            runCount = (unsigned char)records[i].note[0];
+
+            if (runCount == 0) //for collapsed events must not be 0
+            {
+                return 0;
+            }
+        }
+
+        amount = records[i].quantity * runCount;//quantity * no of events
+
+        if (eventType == OUT)
+        {
+            amount = -amount;
+        }
+
+        j = 0;
+
+        while (j < *itemCount && strcmp(items[j].sku, records[i].sku) != 0) //different SKUs
+        {
+            j++;
+        }
+
+        if (j == *itemCount)
+        {
+            items[j].sku = malloc(strlen(records[i].sku) + 1); //for the length of sku name
+
+            if (items[j].sku == NULL)
+            {
+                return 0;//if malloc didn't work
+            }
+
+            strcpy(items[j].sku, records[i].sku);//to the array
+
+            items[j].quantity = 0;//new starting quantity
+
+            (*itemCount)++;
+        }
+
+        items[j].quantity = items[j].quantity + amount;//update quantity 
+    }
+
+    for (i = 0; i < (*itemCount - 1); i++) //Arrange SKUs alphabetically
+    {
+        for (j = 0; j < (*itemCount - i - 1); j++)
+        {
+            if (strcmp(items[j].sku, items[j + 1].sku) > 0)
+            {
+                struct ItemTotal temp;
+                temp = items[j];
+                items[j] = items[j + 1];//switching 
+                items[j + 1] = temp;
+            }
+        }
+    }
+
+    return 1;
+}
+
+
