@@ -3,7 +3,29 @@ Assignment 2
 Group members - Nathanial , vidushi 
 
 1) Basic Idea
-- Mainly, packInv and readInv work together to process inventory records.
+- Mainly, packInv and readInv work together to process inventory records. The packInv program reads an inventory log file (.log) and converts it into a compact binary file(.bin). The readInv program reads the binary file and makes a report with the total events, alerts, flagged events, net stock for each sku, and the top item.
+
+- As it was mentioned that these two programs don't call each other, we had to figure out make them communicate through the binary file.
+
+2)program design
+2.1) Main Program
+The main.c file handles the command line arguments and checks for which program to run
+It uses getopt() to read the options and checks the input file extensions. 
+- If the input file ends in .log it calls packInventory().
+- If the input file ends in .bin, then it calls readInventory().
+-If the input file has an unsupported extension or some arguments are missing, then it displays a usage message.
+
+2.2) packInv
+
+- The program reads the log file line by line. For each valid line, the program checks for the correct date and time, event type, SKU, quantity and the note.
+- The program ignores invalid and blank lines and the program also checks whether the log file has the required header before processing the records.
+
+Data structure
+- we used a linked list to temporary store the records while they are being processed.
+- For each node they have a record struct, run count used for collapsed records and a pointer to the next node.
+- We chose a linked list because then we can add records as they are read from the file and then we freed the list after the binary file is written.
+
+
 
 
 -Split up work in packInv.c: 
