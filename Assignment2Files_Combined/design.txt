@@ -1,3 +1,11 @@
+CMPT 201 
+Assignment 2
+Group members - Nathanial , vidushi 
+
+1) Basic Idea
+- Mainly, packInv and readInv work together to process inventory records.
+
+
 -Split up work in packInv.c: 
 	Nathanial -> Header helper function, Event byte helper function
 	Shay -> Records helper function
@@ -8,5 +16,5 @@
 	-> Broke up the Header, Records and Event byte into different helper functions
 	-> Used the isLeapYear, daysInMonth and getUnixTime from the file given by lab instructor (changed them to statics)
 	-> After finishing the main helper functions we did some other ones that we needed for packInventory function
-	...
+	
 
