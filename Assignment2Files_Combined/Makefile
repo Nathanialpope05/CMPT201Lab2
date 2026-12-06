@@ -17,7 +17,25 @@ readInv.o: readInv.c readInv.h
 .PHONY: clean test
 clean:
 	rm -f *.o main
+	rm -f testing/*.bin
 
 test: main
-	./main -i logSample.log -o test.bin
-	xxd test.bin
+	./main -i testing/sample.log -o testing/sample.bin
+	xxd testing/sample.bin
+
+	./main -i testing/sample.bin
+
+	./main -i testing/sample.log -s -o testing/sorted.bin
+	xxd testing/sorted.bin
+
+	./main -i testing/sample.log -c -o testing/collapsed.bin
+	xxd testing/collapsed.bin
+
+	./main -i testing/collapsed.bin
+
+	./main -i testing/sample.log -s -c -o testing/sorted_collapsed.bin
+	xxd testing/sorted_collapsed.bin
+
+	./main -i testing/sample.bin -e OUT
+	./main -i testing/sample.bin -e IN
+	./main -i testing/sample.bin -e ALERT
