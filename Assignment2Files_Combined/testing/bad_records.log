@@ -1,7 +1,0 @@
-<datetime>|<event>|<item>|<quantity>|<note>
-11/11/26 10:00:00|IN|SKU1000|5|delivery
-invalid-date|IN|SKU1001|3|delivery
-11/11/26 10:02:00|UNKNOWN|SKU1002|4|sale
-11/11/26 10:03:00|IN|SKU1003|200|delivery
-11/11/26 10:04:00|IN|SKU1004|5|
-11/11/26 10:05:00|OUT|SKU1005|2

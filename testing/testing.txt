@@ -1,1 +1,95 @@
-This is the txt
+Testing strategy
+
+Purpose
+This tests whether that program correctly packs inventory log files into binary files and reads the binary files to produce reports.
+
+Test files
+
+1- sample.log: This file is a copy of the sample log file that was provided for testing normal records and different types of events( It contains IN, OUT, ADJ and ALERT events, flagged events, repeated records and records that are not sorted by timestamp).
+
+2- bad_header.log: This file is used to test how the program handles an invalid log header. I added a wrong header(worng|header) which is in a wrong format at the beginning of the file
+
+3- bad_records.log: Tis file tests how the program handles invalid records that has invalid dates, unknown events, invalid quantities, missing note, and missing fields.
+
+- invalid date
+invalid-date|IN|SKU1001|3|delivery
+
+- unknown events
+11/11/26 10:02:00|UNKNOWN|SKU1002|4|sale
+
+- invalid quantities 
+11/11/26 10:03:00|IN|SKU1003|200|delivery
+
+here the quantity is exceeding 127 and it is suppose to be within the range of [-128, 127]
+
+- missing note
+11/11/26 10:04:00|IN|SKU1004|5|
+
+- wrong number of fields
+ 11/11/26 10:05:00|OUT|SKU1005|2
+
+packInventory Test
+
+1) Packing the sample log
+command: ./main -i testing/sample.log -o testing/sample.bin
+
+This checks whether the program reads the text log and makes a binary file.
+The binary header was inspected using xxd and it checks whether the header contains the INVP file identifier, version 1, a record count of 15 and a version flag of 0. 
+
+2)Sorting records
+command: ./main -i testing/sample.log -s -o testing/sorted.bin
+
+This test checks whether records are sorted by timestamp in ascending order.
+
+3)Collapsing repeated records
+command: ./main -i testing/sample.log -c -o testing/collapsed.bin
+
+This test checks whether consecutive identical events on the same date are collapsed into one binary record.
+
+The first three matching SKU2003 records are represented by one record with a run count of 3 and the binary record count becomes 13.
+
+4)sorting and collapsing together
+command: ./main -i testing/sample.log -s -c -o testing/sorted_collapsed.bin
+
+This test checks whether the program sorts the records before collapsing them.
+The binary file that is created contains 13 records for the supplied sample.
+
+5)malformed records
+command: ./main -i testing/bad_records.log -o testing/bad_records.bin
+
+This checks whether malformed dates, unknown event types, quantities outside the allowed range, missing notes and incorrect numbers of fields are ignored. Only the valid record are getting packed.
+
+6)Incorrect header
+Command: ./main -i testing/bad_header.log -o testing/bad_header.bin
+
+This test checks whether the program reports an error and stops when the log header is missing or incorrect.
+
+readInventory Tests
+
+7)Reading a binary file
+Command: ./main -i testing/sample.bin
+
+This checks whether the program reads the binary file and prints the report.
+
+The report checks for total events, alerts, flagged events, alphabetically sorted net stock and top items in descending order.
+
+8)Reading collapsed records
+Command: ./main -i testing/collapsed.bin
+
+This checks whether collapsed records are counted using their expanded run count.
+The report has 15 events even though the binary file contains 13 records.
+
+9)Filtering event types
+Commands:
+
+./main -i testing/sample.bin -e OUT
+
+./main -i testing/sample.bin -e IN
+
+./main -i testing/sample.bin -e ALERT
+
+These tests check whether the report includes only the selected event type.
+Note: During testing, the OUT and IN filters produced the expected results. 
+However, the ALERT filter also displayed the ALERT item's SKU in the Net stock and Top items sections. We could not fix that.
+These tests check the main features of the program, including packing, reading, sorting, collapsing, filtering and handling invalid inputs. They help test whether the program works correctly with both valid and invalid inventory log files.
+

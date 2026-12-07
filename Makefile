@@ -39,3 +39,8 @@ test: main
 	./main -i testing/sample.bin -e OUT
 	./main -i testing/sample.bin -e IN
 	./main -i testing/sample.bin -e ALERT
+
+	./main -i testing/bad_records.log -o testing/bad_records.bin
+	xxd testing/bad_records.bin
+
+	-./main -i testing/bad_header.log -o testing/bad_header.bin
