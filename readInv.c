@@ -1,8 +1,8 @@
-/* readInv.c
+/* packInv.c
  *
- * Author: <TODO: your name here>
- * Lab instructor: <TODO: Your lab instructor's name here>
- * Lecture instructor: <TODO: Your lecture instructor's name here>
+ * Author: Nathanial, Vidushi
+ * Lab instructor: P. Mees
+ * Lecture instructor: H. Saleh, Ardy
  */
 
 #define _POSIX_C_SOURCE 200809L //makes getopt visible under -std=c99
