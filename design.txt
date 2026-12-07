@@ -29,6 +29,9 @@ packInv.c
 -packInv.c design
 
 	-> Broke up the Header, Records and Event byte into different helper functions
+	-> writeRecord() writes one inventory record into the binary file.
+		It writes the timestamp, event byte, quantity, SKU length, SKU, note length, and note.
+		It checks whether each piece of information was successfully written.
 	-> Used the isLeapYear, daysInMonth and getUnixTime from the file given by lab instructor (changed them to statics)
 	-> After finishing the main helper functions we did some other ones that we needed for packInventory function
 		-> printUsage to print the usage message
@@ -59,7 +62,9 @@ packInv.c
 	-> readRecord reads a record then mallocs sku and note then makes them null terminated
 	-> loadRecords writes the records into a dynamic array
 	-> calculateTotals gets the running totals of the events, alerts and flagged events
-	Note: I made the OUT events to be negative so when calculating the total they would be subtracted, we are not completely sure if the output is correct.
+	Note: I made the OUT events to be negative so when calculating the Net stock so they would be subtracted, we are not completely sure if the output is correct.
+	Net stock: OUT quantities are negative because they decrease inventory.
+	Top items / units moved: OUT quantities positive because they are the units that were moved.
 	- I used an array to keep track of the SKUs. Therefore, the array store each SKU and calculate its quantity(allocated memory using malloc for the SKU stored in the array).
 	-It was kind of challenging to arrange the results alphabetically so for that I used a temporary array.
 	-During testing, I noticed that ALERT events are still appearing in the Net stock and TOP items selections of the report - we couldn't fix that. In the calculateNetStock(), it includes conditions to skip ALERT events(they should not be in inventory quantities) but test output still displays this SKU.
@@ -79,7 +84,13 @@ packInv.c
 			8. Choose the output (stdout default)
 			9. Print the report
 			10. Free the data
-	-> freeRecords frees all the data in the record		
+	-> freeRecords frees all the data in the record	
+
+We used a dynamic array to store the inventory records read from the binary file. packInv.c used linked list, but here we used malloc and therefore the program can access records using their indexes.
+Memory is initially allocated using malloc() and adjusted using realloc() as more records are loaded. When the array becomes full, its capacity is doubled so that additional records can be stored.
+We also used an array of structures (SkuTotal) to store the calculated totals for each SKU. Each entry stores the SKU, its net stock, and the total units moved.
+The SKU strings in this array point to the strings already stored in the inventory records. The array of SkuTotal structures can also grow using realloc() when more unique SKUs are found.
+
 Data structure
 - we used a linked list to temporary store the records while they are being processed.
 - For each node they have a record struct, run count used for collapsed records and a pointer to the next node.
