@@ -1,8 +1,8 @@
 /* packInv.c
  *
- * Author: Nathanial, Shay
+ * Author: Nathanial, Vidushi
  * Lab instructor: P. Mees
- * Lecture instructor: H. Saleh
+ * Lecture instructor: H. Saleh, Ardy
  */
 
 #define _POSIX_C_SOURCE 200809L //makes getopt visible under -std=c99
