@@ -9,34 +9,111 @@ Group members - Nathanial , vidushi
 
 2)program design
 2.1) Main Program
-The main.c file handles the command line arguments and checks for which program to run
-It uses getopt() to read the options and checks the input file extensions. 
-- If the input file ends in .log it calls packInventory().
-- If the input file ends in .bin, then it calls readInventory().
--If the input file has an unsupported extension or some arguments are missing, then it displays a usage message.
+packInv.c
+	-> read one line at a time and hold it in an array
+	-> put each line into struct Record
+	-> add those line to struct Node for linked list
+	-> -s sorts list by oldest to newest timestamps
+	-> -c collapses neighbours that have the same day, event, quantity, sku, note and runCount (just adds one for every collapse)
+	-> output all the info into the binary file
+	-> free all the data
 
-2.2) packInv
+	readInv.c
+	-> reads binary file by header and num of headers
+	-> rebuilds Record struct from binary file info
+	-> calculate the total events
+	-> make an array of structs for the SKUs that has net stock and number of units moved
+	-> printReport to printf the info into the terminal
+	-> free all the data
+==================================
+-packInv.c design
 
-- The program reads the log file line by line. For each valid line, the program checks for the correct date and time, event type, SKU, quantity and the note.
-- The program ignores invalid and blank lines and the program also checks whether the log file has the required header before processing the records.
+	-> Broke up the Header, Records and Event byte into different helper functions
+	-> Used the isLeapYear, daysInMonth and getUnixTime from the file given by lab instructor (changed them to statics)
+	-> After finishing the main helper functions we did some other ones that we needed for packInventory function
+		-> printUsage to print the usage message
+		-> convertTime to get Unix seconds
+		-> parseLine validates a line then stores it in the struct Record
+			-> parseEvent is a helper for parseLine, just converts the event text to the event byte
+		-> addNode appends a record to the linked list
+		-> writeNote writes one node
+		-> sortList sorts the list by timestamp in ascending order
+		-> collapseList merges consecutive events that are idential AFTER being sorted
+		-> packInventory calls all of these functions so that the data is properly parsed, then stored into the binary file
+		-> freeNode frees the data in a node
+		-> freeList frees the data in the list
+==================================
+-readInv.c design
 
+	-> hasExtension checks if the file is in the proper format (.bin)
+		-> not essential but probably a good idea for error checking
+	-> parseEventType reads the event byte and converts it to text
+	-> readHeader just reads and validates the header
+    	It reads the first 8 bytes from the binary file into a header array.
+		It checks whether the first four bytes contain the expected identifier, INVP.
+		It checks whether the version byte matches the required version.
+		It checks whether the final flag byte contains the expected value of zero.
+		It extracts the record count from the two bytes reserved for that value.
+	Note: The record count is stored using big-endianorder
+	extracting every piece of information using bitwise and was challenging because information such as the event type, flagged bit, collapsed record were needed for the rest of the calculations as well.
+	-> readRecord reads a record then mallocs sku and note then makes them null terminated
+	-> loadRecords writes the records into a dynamic array
+	-> calculateTotals gets the running totals of the events, alerts and flagged events
+	Note: I made the OUT events to be negative so when calculating the total they would be subtracted, we are not completely sure if the output is correct.
+	- I used an array to keep track of the SKUs. Therefore, the array store each SKU and calculate its quantity(allocated memory using malloc for the SKU stored in the array).
+	-It was kind of challenging to arrange the results alphabetically so for that I used a temporary array.
+	-During testing, I noticed that ALERT events are still appearing in the Net stock and TOP items selections of the report - we couldn't fix that. In the calculateNetStock(), it includes conditions to skip ALERT events(they should not be in inventory quantities) but test output still displays this SKU.
+	
+	-> compareSku is used to sort the SKU total array, just compares pairs of SKUs
+	-> compareMoved sorts the array by units moved in descending order
+	-> buildSkuTotals adds up the quantity of every SKU
+	-> printReport just prints the report
+	-> readInventory just ties everything together, the order of operations is as follows:
+			1. Parse command line for arguments
+			2. validates arguments
+			3. Open binary file
+			4. Read and validate the header
+			5. Load the Records
+			6. Calculate the totals
+			7. Build the SKU totals
+			8. Choose the output (stdout default)
+			9. Print the report
+			10. Free the data
+	-> freeRecords frees all the data in the record		
 Data structure
 - we used a linked list to temporary store the records while they are being processed.
 - For each node they have a record struct, run count used for collapsed records and a pointer to the next node.
 - We chose a linked list because then we can add records as they are read from the file and then we freed the list after the binary file is written.
 
+-Testing
+I tested the program using the provided .log file and also I made two other binary files.
+1) bad_header.log: This file is used to test how the program handles an invalid log header. I added a wrong header(worng|header) which is in a wrong format at the beginning of the file
+
+2) bad_records.log: This file tests how the program handles invalid records that has invalid dates, unknown events, invalid quantities, missing note, and missing fields.
+
+- invalid date
+invalid-date|IN|SKU1001|3|delivery
+
+- unknown events
+11/11/26 10:02:00|UNKNOWN|SKU1002|4|sale
+
+- invalid quantities 
+11/11/26 10:03:00|IN|SKU1003|200|delivery
+
+here the quantity is exceeding 127 and it is suppose to be within the range of [-128, 127]
+
+- missing note
+11/11/26 10:04:00|IN|SKU1004|5|
+
+- wrong number of fields
+ 11/11/26 10:05:00|OUT|SKU1005|2
 
 
 
--Split up work in packInv.c: 
-	Nathanial -> Header helper function, Event byte helper function
-	Shay -> Records helper function
 
-==================================
--packInv.c design decisions
 
-	-> Broke up the Header, Records and Event byte into different helper functions
-	-> Used the isLeapYear, daysInMonth and getUnixTime from the file given by lab instructor (changed them to statics)
-	-> After finishing the main helper functions we did some other ones that we needed for packInventory function
+
+
+
 	
 
